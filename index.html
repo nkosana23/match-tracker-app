@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Match Tracker</title>
+</head>
+<body>
+
+<h2>Add Match</h2>
+
+<input id="team1" placeholder="Team 1">
+<input id="team2" placeholder="Team 2">
+<input id="score1" type="number" placeholder="Score 1">
+<input id="score2" type="number" placeholder="Score 2">
+
+<select id="type">
+  <option value="league">League</option>
+  <option value="knockout">Knockout</option>
+  <option value="friendly">Friendly</option>
+</select>
+
+<button onclick="addMatch()">Add Match</button>
+
+<h2>Matches</h2>
+<ul id="matches"></ul>
+
+<script>
+const API = "http://localhost:3000";
+
+async function loadMatches() {
+  const res = await fetch(`${API}/matches`);
+  const data = await res.json();
+
+  const list = document.getElementById("matches");
+  list.innerHTML = "";
+
+  data.forEach(match => {
+    const li = document.createElement("li");
+    li.innerText =
+      `${match.team1} ${match.score1} - ${match.score2} ${match.team2} (${match.type})`;
+    list.appendChild(li);
+  });
+}
+
+async function addMatch() {
+  await fetch(`${API}/matches`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      team1: document.getElementById("team1").value,
+      team2: document.getElementById("team2").value,
+      score1: parseInt(document.getElementById("score1").value),
+      score2: parseInt(document.getElementById("score2").value),
+      type: document.getElementById("type").value
+    })
+  });
+
+  loadMatches();
+}
+
+loadMatches();
+</script>
+
+</body>
+</html>
